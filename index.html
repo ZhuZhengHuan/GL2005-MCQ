@@ -14,6 +14,7 @@
   --accent: #0071e3; --accent-soft: rgba(0,113,227,.08);
   --ok: #1d8f3f; --ok-soft: rgba(52,199,89,.12); --ok-line: rgba(52,199,89,.5); --on-ok: #ffffff;
   --bad: #d70015; --bad-soft: rgba(255,59,48,.09); --bad-line: rgba(255,59,48,.45);
+  --star: #b26a00; --star-soft: rgba(255,159,10,.12); --star-line: rgba(255,159,10,.5); --on-star: #ffffff;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.03);
 }
 [data-theme="dark"] {
@@ -23,6 +24,7 @@
   --accent: #0a84ff; --accent-soft: rgba(10,132,255,.14);
   --ok: #30d158; --ok-soft: rgba(48,209,88,.12); --ok-line: rgba(48,209,88,.45); --on-ok: #05240f;
   --bad: #ff453a; --bad-soft: rgba(255,69,58,.12); --bad-line: rgba(255,69,58,.45);
+  --star: #ffd60a; --star-soft: rgba(255,214,10,.14); --star-line: rgba(255,214,10,.45); --on-star: #1d1d1f;
   --shadow: 0 1px 2px rgba(0,0,0,.4);
 }
 * { box-sizing: border-box; }
@@ -62,6 +64,9 @@ h1 { font-size: 30px; font-weight: 700; margin: 0; letter-spacing: -.3px; }
 .filters button.wrong-pill { color: var(--bad); border-color: var(--bad-line); }
 .filters button.wrong-pill:hover { border-color: var(--bad); color: var(--bad); }
 .filters button.wrong-pill.on { background: var(--bad); border-color: var(--bad); color: #fff; }
+.filters button.fav-pill { color: var(--star); border-color: var(--star-line); }
+.filters button.fav-pill:hover { border-color: var(--star); color: var(--star); }
+.filters button.fav-pill.on { background: var(--star); border-color: var(--star); color: var(--on-star); }
 
 /* 卡片 */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -77,6 +82,11 @@ h1 { font-size: 30px; font-weight: 700; margin: 0; letter-spacing: -.3px; }
 .q-status.ok { color: var(--ok); background: var(--ok-soft); }
 .q-status.bad { color: var(--bad); background: var(--bad-soft); }
 .q-pos { margin-left: auto; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fav-btn { border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); border-radius: 999px;
+  padding: 1px 10px; font-size: 12px; font-weight: 600; line-height: 1.7; cursor: pointer; white-space: nowrap;
+  transition: border-color .15s, color .15s, background .15s; }
+.fav-btn:hover { border-color: var(--star); color: var(--star); }
+.fav-btn.on { color: var(--star); background: var(--star-soft); border-color: var(--star-line); }
 .q-text { font-size: 20px; line-height: 1.45; font-weight: 650; margin: 0 0 20px; letter-spacing: .1px; }
 .q-text:focus { outline: none; }
 
@@ -186,12 +196,15 @@ h1 { font-size: 30px; font-weight: 700; margin: 0; letter-spacing: -.3px; }
 .lg-cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .lg-ok { background: var(--ok-soft); border-color: var(--ok-line); }
 .lg-bad { background: var(--bad-soft); border-color: var(--bad-line); }
+.star-mark { color: var(--star); font-size: 12px; line-height: 1; font-weight: 400; }
 .palette { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .palette-group-title { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 8px; }
 .palette-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
-.palette button { height: 34px; border-radius: 9px; border: 1.5px solid var(--line-2);
+.palette button { position: relative; height: 34px; border-radius: 9px; border: 1.5px solid var(--line-2);
   background: var(--card); color: var(--ink-2); font-size: 12.5px; cursor: pointer;
   font-variant-numeric: tabular-nums; transition: border-color .15s, color .15s; }
+.palette button.fav::after { content: "★"; position: absolute; top: -5px; right: -4px;
+  font-size: 10px; line-height: 1; color: var(--star); }
 .palette button:hover { border-color: var(--accent); color: var(--accent); }
 .palette button.ok { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
 .palette button.bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad); }
@@ -247,12 +260,13 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
       <span><i class="lg lg-ok"></i>答对</span>
       <span><i class="lg lg-bad"></i>答错</span>
       <span><i class="lg"></i>未答</span>
+      <span><b class="star-mark">★</b>已收藏</span>
     </div>
     <div class="palette" id="palette"></div>
   </details>
 
   <footer>
-    <div class="ver">版本 1.0</div>
+    <div class="ver">版本 1.1</div>
     <div>题库来源：外方课资料.docx · Part 5「模拟 MCQ 题库（166 题，含答案与解析）」</div>
     <div>注：原资料 Theme 2 题号误标为 43–112，本站按目录统一为 Q51–Q120；题目内容与顺序未改动。</div>
     <div><button type="button" class="link-btn" id="resetLink">清除全部答题记录</button></div>
@@ -283,7 +297,8 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
 
   /* ---------- 状态 ---------- */
   var answers = {};     // { 题号: { sel: 0..3, ok: bool } }
-  var filter = 'all';   // 'all' | 'wrong' | 1 | 2 | 3
+  var favs = {};        // { 题号: true } 收藏的题目
+  var filter = 'all';   // 'all' | 'wrong' | 'fav' | 1 | 2 | 3
   var idx = 0;          // 当前题在当前范围中的位置
   var picked = null;    // 提交前选中的选项（0..3）
   var summary = false;  // 是否显示结果页
@@ -297,15 +312,25 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
     if (filter === 'wrong') {
       return (wrongIds || []).map(function (id) { return QS[id - 1]; }).filter(Boolean);
     }
+    if (filter === 'fav') return QS.filter(function (q) { return favs[q.id]; });
     if (filter === 'all') return QS;
     return QS.filter(function (q) { return q.theme === filter; });
   }
   function wrongList() {
     return QS.filter(function (q) { return answers[q.id] && !answers[q.id].ok; });
   }
+  function favCount() {
+    var n = 0;
+    for (var k in favs) if (Object.prototype.hasOwnProperty.call(favs, k)) n++;
+    return n;
+  }
+  function favIds() {
+    return Object.keys(favs).map(Number).sort(function (a, b) { return a - b; });
+  }
   function seqLabel() {
     if (filter === 'all') return '全部题库';
     if (filter === 'wrong') return '错题重练';
+    if (filter === 'fav') return '我的收藏';
     return themeById(filter).name;
   }
 
@@ -313,7 +338,7 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        answers: answers, filter: filter, idx: idx, wrongIds: wrongIds, summary: summary
+        answers: answers, favs: favIds(), filter: filter, idx: idx, wrongIds: wrongIds, summary: summary
       }));
     } catch (e) {}
   }
@@ -333,13 +358,18 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
           }
         });
       }
-      if (s.filter === 'all' || s.filter === 'wrong' || (typeof s.filter === 'number' && themeById(s.filter))) {
+      if (Array.isArray(s.favs)) {
+        s.favs.forEach(function (id) { if (Number.isInteger(id) && QS[id - 1]) favs[id] = true; });
+      }
+      if (s.filter === 'all' || s.filter === 'wrong' || s.filter === 'fav' ||
+          (typeof s.filter === 'number' && themeById(s.filter))) {
         filter = s.filter;
       }
       if (Array.isArray(s.wrongIds)) {
         wrongIds = s.wrongIds.filter(function (id) { return Number.isInteger(id) && QS[id - 1]; });
       }
       if (filter === 'wrong' && (!wrongIds || !wrongIds.length)) { filter = 'all'; wrongIds = null; }
+      if (filter === 'fav' && !favCount()) { filter = 'all'; }
       if (!seq().length) { filter = 'all'; wrongIds = null; }
       var len = seq().length;
       idx = Number.isInteger(s.idx) ? Math.min(Math.max(s.idx, 0), len - 1) : 0;
@@ -372,6 +402,10 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
       html += '<button type="button" data-f="' + t.id + '" class="' + (filter === t.id ? 'on' : '') + '">' +
         esc(t.short) + ' · ' + n + '</button>';
     });
+    var fCount = favCount();
+    if (fCount > 0 || filter === 'fav') {
+      html += '<button type="button" data-f="fav" class="fav-pill' + (filter === 'fav' ? ' on' : '') + '">★ 收藏 · ' + fCount + '</button>';
+    }
     var wCount = filter === 'wrong' ? (wrongIds ? wrongIds.length : 0) : wrongList().length;
     if (wCount > 0 || filter === 'wrong') {
       html += '<button type="button" data-f="wrong" class="wrong-pill' + (filter === 'wrong' ? ' on' : '') + '">错题 · ' + wCount + '</button>';
@@ -434,6 +468,7 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
           '<span class="q-theme">' + esc(th.name) + '</span>' +
           (answered ? '<span class="q-status ' + (rec.ok ? 'ok' : 'bad') + '">' + (rec.ok ? '✓ 已答对' : '✗ 已答错') + '</span>' : '') +
           '<span class="q-pos">第 ' + (idx + 1) + ' / ' + s.length + ' 题</span>' +
+          '<button type="button" class="fav-btn' + (favs[q.id] ? ' on' : '') + '" id="favBtn" aria-pressed="' + (!!favs[q.id]) + '" title="收藏本题（快捷键 F）">' + (favs[q.id] ? '★ 已收藏' : '☆ 收藏') + '</button>' +
         '</div>' +
         '<h2 class="q-text" id="qText" tabindex="-1">' + esc(q.q) + '</h2>' +
         '<div class="opts" role="group" aria-label="选项">' + optsHtml + '</div>' +
@@ -527,6 +562,7 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
       g.qs.forEach(function (q) {
         var a = answers[q.id];
         var cls = a ? (a.ok ? 'ok' : 'bad') : '';
+        if (favs[q.id]) cls += ' fav';
         if (q.id === curId) cls += ' cur';
         html += '<button type="button" class="' + cls + '" data-jump="' + q.id + '" aria-label="第 ' + q.id + ' 题">' + q.id + '</button>';
       });
@@ -583,6 +619,19 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
     if (idx > 0) { idx--; picked = null; render(); save(); scrollTop(); }
   }
 
+  function toggleFav() {
+    var s = seq();
+    var q = s[idx];
+    if (!q) return;
+    if (favs[q.id]) delete favs[q.id]; else favs[q.id] = true;
+    if (filter === 'fav' && !favCount()) {
+      // 收藏夹已空：自动回到「全部」，停留在刚才取消收藏的题目
+      filter = 'all';
+      idx = q.id - 1;
+    }
+    render(); save();
+  }
+
   function redoCurrent() {
     var s = seq();
     var q = s[idx];
@@ -602,6 +651,9 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
   }
 
   function setFilter(f) {
+    if (f === 'fav') {
+      if (!favCount() && filter !== 'fav') return;
+    }
     if (f === 'wrong') {
       if (filter !== 'wrong') {
         var wl = wrongList();
@@ -634,7 +686,7 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
   }
 
   function resetAll() {
-    if (!window.confirm('确定要清除全部答题记录，从头开始吗？')) return;
+    if (!window.confirm('确定要清除全部答题记录，从头开始吗？（收藏的题目会保留）')) return;
     answers = {}; wrongIds = null; filter = 'all'; idx = 0; picked = null; summary = false;
     render(); save(); scrollTop();
   }
@@ -644,7 +696,7 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
     var b = e.target.closest('button[data-f]');
     if (!b) return;
     var f = b.getAttribute('data-f');
-    setFilter(f === 'all' || f === 'wrong' ? f : Number(f));
+    setFilter(f === 'all' || f === 'wrong' || f === 'fav' ? f : Number(f));
   });
 
   document.getElementById('quiz').addEventListener('click', function (e) {
@@ -654,6 +706,7 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
       render(); save();
       return;
     }
+    if (e.target.closest('#favBtn')) { toggleFav(); return; }
     if (e.target.closest('#prevBtn')) { goPrev(); return; }
     if (e.target.closest('#mainBtn')) { nextStep(); return; }
     if (e.target.closest('#redoBtn')) { redoCurrent(); return; }
@@ -684,6 +737,11 @@ footer .ver { color: var(--ink-3); font-size: 12px; margin-bottom: 4px; }
     if (!q) return;
     var k = e.key.toLowerCase();
     var map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+    if (k === 'f') {
+      e.preventDefault();
+      toggleFav();
+      return;
+    }
     if (Object.prototype.hasOwnProperty.call(map, k) && !answers[q.id]) {
       e.preventDefault();
       picked = map[k];
